@@ -1,7 +1,7 @@
 """Standalone normalization CLI regressions using temporary synthetic Parquet."""
-from pathlib import Path
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -9,7 +9,6 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-
 
 ROOT = Path(os.environ.get("N0VTLA_ROOT", Path(__file__).resolve().parents[1]))
 SCRIPT = ROOT / "scripts" / "compute_canonical_norm.py"
@@ -48,7 +47,7 @@ def run_cli(repo, model, robot="flexiv"):
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--repo-id", str(repo), "--robot", robot,
          "--train-config-name", "fixture", "--asset-id", "sample", "--repo-root", str(model)],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True, text=True, timeout=30, check=False,
     )
 
 
@@ -169,8 +168,8 @@ def test_valid_eef_data_keeps_numeric_and_gripper_semantics(tmp_path, robot):
                 if dim not in (9, 19):
                     vector[dim] -= state[frame, dim]
             expected_actions.append(vector)
-    for name, expected in (("state", state), ("actions", expected_actions)):
-        expected = np.asarray(expected, dtype=np.float64)
+    for name, vectors in (("state", state), ("actions", expected_actions)):
+        expected = np.asarray(vectors, dtype=np.float64)
         np.testing.assert_allclose(stats[name]["mean"][:active], expected.mean(axis=0)[:active], atol=1e-6)
         np.testing.assert_allclose(stats[name]["std"][:active], expected.std(axis=0)[:active], atol=1e-6)
     # Three frames, horizon 50: left x delta sum = 147 + 99 + 50.
